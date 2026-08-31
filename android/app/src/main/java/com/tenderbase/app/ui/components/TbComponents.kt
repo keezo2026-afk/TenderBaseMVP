@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -71,37 +72,53 @@ import com.tenderbase.app.ui.theme.TbDimens
 
 // ------------------------------------------------------------------ top bars
 
-/** Standard screen top bar: brand mark, title, optional back + actions. */
+/** Standard screen top bar: brand mark, title, optional back/hamburger + actions. */
 @Composable
 fun TbTopBar(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    onMenu: (() -> Unit)? = null,
     subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    leading: (@Composable () -> Unit)? = null,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth().statusBarsPadding(),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
+        color = MaterialTheme.colorScheme.background,
+        tonalElevation = 0.dp,
     ) {
-        Column(Modifier.padding(horizontal = TbDimens.spaceMd, vertical = TbDimens.spaceSm)) {
+        Column(Modifier.padding(horizontal = TbDimens.spaceLg, vertical = TbDimens.spaceSm)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(48.dp)) {
-                if (onBack != null) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back),
-                        )
+                when {
+                    onBack != null -> {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.cd_back),
+                            )
+                        }
                     }
-                } else {
-                    TbBrandMark()
+                    onMenu != null -> {
+                        IconButton(onClick = onMenu) {
+                            Icon(
+                                androidx.compose.material.icons.filled.Menu,
+                                contentDescription = stringResource(R.string.cd_open_menu),
+                            )
+                        }
+                    }
+                    leading != null -> leading()
+                    else -> TbBrandMark()
                 }
-                Spacer(Modifier.width(TbDimens.spaceSm))
+                if (onBack == null && onMenu == null && leading == null) {
+                    Spacer(Modifier.width(TbDimens.spaceSm))
+                } else {
+                    Spacer(Modifier.width(TbDimens.spaceXs))
+                }
                 Text(
                     title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -119,27 +136,30 @@ fun TbTopBar(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = if (onBack == null) 38.dp else 0.dp),
+                    modifier = Modifier.padding(
+                        start = if (onBack == null && onMenu == null) 48.dp else 0.dp
+                    ),
                 )
             }
         }
     }
 }
 
-/** TenderBase logo mark — small, flat, on-brand. */
+/** TenderBase logo mark — small, flat, on-brand (rounded square with TB). */
 @Composable
 fun TbBrandMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 30.dp) {
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(size / 3.6f))
+            .clip(RoundedCornerShape(size * 0.28f))
             .background(MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             "TB",
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onPrimary,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         )
     }
 }
@@ -168,9 +188,14 @@ fun TbPrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(48.dp),
+        modifier = modifier.height(52.dp),
         shape = MaterialTheme.shapes.medium,
-        colors = ButtonDefaults.buttonColors(),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
     ) {
         if (leadingIcon != null) {
             Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(TbDimens.iconSm))
@@ -191,8 +216,12 @@ fun TbSecondaryButton(
     FilledTonalButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(44.dp),
+        modifier = modifier.height(52.dp),
         shape = MaterialTheme.shapes.medium,
+        colors = androidx.compose.material3.FilledTonalButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
     ) {
         if (leadingIcon != null) {
             Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(TbDimens.iconSm))
@@ -211,8 +240,12 @@ fun TbOutlinedButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(44.dp),
+        modifier = modifier.height(52.dp),
         shape = MaterialTheme.shapes.medium,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        colors = androidx.compose.material3.OutlinedButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
     ) {
         if (leadingIcon != null) {
             Icon(
@@ -234,7 +267,7 @@ fun TbTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
 
 // ------------------------------------------------------------------ chips
 
-/** Filter chip: selection is shown by checkmark + tinted container (text too). */
+/** Filter chip: selection is shown by tinted container (pill-shaped). */
 @Composable
 fun TbFilterChip(
     label: String,
@@ -247,6 +280,7 @@ fun TbFilterChip(
         selected = selected,
         onClick = onClick,
         modifier = modifier,
+        shape = RoundedCornerShape(TbDimens.pillCorner),
         leadingIcon = leadingIcon?.let {
             { Icon(it, contentDescription = null, modifier = Modifier.size(16.dp)) }
         },
@@ -258,6 +292,20 @@ fun TbFilterChip(
                 overflow = TextOverflow.Ellipsis,
             )
         },
+        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            containerColor = MaterialTheme.colorScheme.surface,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+        border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MaterialTheme.colorScheme.outlineVariant,
+            selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+        ),
     )
 }
 
@@ -272,6 +320,7 @@ fun TbRemovableChip(
         selected = true,
         onClick = onRemove,
         modifier = modifier,
+        shape = RoundedCornerShape(TbDimens.pillCorner),
         trailingIcon = {
             Icon(
                 Icons.Filled.Close,
@@ -285,6 +334,11 @@ fun TbRemovableChip(
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         },
+        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
     )
 }
 
@@ -296,17 +350,17 @@ fun TbPill(
     onContainer: Color,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    showUppercase: Boolean = true,
+    showUppercase: Boolean = false,
 ) {
     Surface(
         modifier = modifier,
         color = container,
         contentColor = onContainer,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(TbDimens.pillCorner),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
         ) {
             if (icon != null) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(13.dp))
@@ -335,13 +389,13 @@ fun TbSectionHeader(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = TbDimens.screenHMargin)
-            .padding(top = TbDimens.spaceXl, bottom = TbDimens.spaceSm),
+            .padding(top = TbDimens.spaceXxl, bottom = TbDimens.spaceSm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            label.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
+            label,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         if (trailing != null) trailing()
@@ -392,6 +446,7 @@ fun TbSearchField(
     focusRequester: androidx.compose.ui.focus.FocusRequester? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val searchShape = RoundedCornerShape(TbDimens.searchCorner)
     if (active) {
         TextField(
             value = query,
@@ -412,7 +467,7 @@ fun TbSearchField(
                 Icon(
                     Icons.Filled.Search,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
             trailingIcon = {
@@ -430,32 +485,34 @@ fun TbSearchField(
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onImeSearch() }),
-            shape = RoundedCornerShape(14.dp),
+            shape = searchShape,
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
                 cursorColor = MaterialTheme.colorScheme.primary,
             ),
         )
     } else {
         Surface(
             modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 1.dp,
+            shape = searchShape,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 0.dp,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
                 Icon(
                     Icons.Filled.Search,
                     contentDescription = stringResource(R.string.cd_search),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.width(TbDimens.spaceSm))
+                Spacer(Modifier.width(TbDimens.spaceMd))
                 Text(
                     query.ifEmpty { placeholder },
                     style = MaterialTheme.typography.bodyLarge,
@@ -592,17 +649,18 @@ fun TbSkeletonCard(modifier: Modifier = Modifier, lines: Int = 3) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = TbDimens.screenHMargin, vertical = 5.dp)
+            .padding(horizontal = TbDimens.screenHMargin, vertical = 6.dp)
             .alpha(a),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        Column(Modifier.padding(TbDimens.spaceLg)) {
+        Column(Modifier.padding(TbDimens.cardPaddingH, TbDimens.cardPaddingV)) {
             Box(
                 Modifier
-                    .size(width = 72.dp, height = 18.dp)
-                    .clip(CircleShape)
+                    .size(width = 80.dp, height = 22.dp)
+                    .clip(RoundedCornerShape(TbDimens.pillCorner))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             )
             Spacer(Modifier.height(TbDimens.spaceSm))
@@ -644,11 +702,11 @@ fun TbOfflineBanner(modifier: Modifier = Modifier) {
             .padding(horizontal = TbDimens.screenHMargin, vertical = TbDimens.spaceSm),
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(TbDimens.iconSm))
             Spacer(Modifier.width(TbDimens.spaceSm))

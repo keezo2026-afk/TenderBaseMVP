@@ -65,13 +65,13 @@ fun DeadlineBadge(
         modifier = modifier,
         color = urgency.bg,
         contentColor = urgency.fg,
-        shape = RoundedCornerShape(if (small) 8.dp else 10.dp),
+        shape = RoundedCornerShape(if (small) TbDimens.pillCorner else 14.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(
-                horizontal = if (small) 6.dp else 8.dp,
-                vertical = if (small) 3.dp else 5.dp,
+                horizontal = if (small) 10.dp else 12.dp,
+                vertical = if (small) 5.dp else 7.dp,
             ),
         ) {
             Icon(
@@ -107,14 +107,14 @@ fun DeadlineBlock(
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = urgency.bg,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 7.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -157,12 +157,15 @@ fun DeadlineHeroCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, MaterialTheme.colorScheme.outlineVariant,
+        ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(TbDimens.cardPaddingH, TbDimens.cardPaddingV),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Tier accent bar — decorative; the text carries the meaning.

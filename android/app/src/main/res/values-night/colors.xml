@@ -1,37 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Night-mode window colors. Dark mode is an intentional deep-navy palette
-  (previously the app shipped NO night resources at all, which left light
-  tokens floating on dark surfaces). Compose theme values live in
-  ui/theme/TbTheme.kt; these match them.
+  Night-mode window colors. Compose theme values live in ui/theme/TbTheme.kt;
+  these must match so pre-Compose chrome (window background, system bars)
+  never flashes a contrasting tone.
 -->
 <resources>
-    <color name="primary">#7FB0FF</color>
-    <color name="primaryDark">#0B1420</color>
-    <color name="onPrimary">#08213F</color>
-    <color name="onPrimaryMuted">#9FC6FF</color>
-    <color name="background">#0D1117</color>
-    <color name="surface">#151B24</color>
-    <color name="text">#E9EEF5</color>
-    <color name="textMuted">#A9B4C2</color>
-    <color name="urgent">#FF8A80</color>
-    <color name="warning">#FFC46B</color>
-    <color name="cardStroke">#2A3440</color>
-    <color name="ripple">#247FB0FF</color>
-    <color name="iconBackground">#0E2A47</color>
-    <color name="windowBackground">#0D1117</color>
+    <color name="primary">#C9A6FF</color>
+    <color name="primaryDark">#0A0614</color>
+    <color name="onPrimary">#2A0C5A</color>
+    <color name="onPrimaryMuted">#EFE3FF</color>
+    <color name="background">#0C0D10</color>
+    <color name="surface">#16171B</color>
+    <color name="text">#F0F0F3</color>
+    <color name="textMuted">#B7BAC2</color>
+    <color name="urgent">#FF9090</color>
+    <color name="warning">#FFD08A</color>
+    <color name="success">#7ED3A2</color>
+    <color name="cardStroke">#2A2C32</color>
+    <color name="ripple">#20C9A6FF</color>
+    <color name="iconBackground">#4A2F7A</color>
+    <color name="windowBackground">#0C0D10</color>
 
-    <color name="badgeOpenBg">#123326</color>
-    <color name="badgeOpenText">#8BE3B4</color>
-    <color name="badgeSoonBg">#3A2A0E</color>
-    <color name="badgeSoonText">#FFCF87</color>
-    <color name="badgeClosedBg">#232B35</color>
-    <color name="badgeClosedText">#9AA6B4</color>
-    <color name="badgeCancelledBg">#3A1F1F</color>
+    <color name="badgeOpenBg">#123123</color>
+    <color name="badgeOpenText">#8BE0B4</color>
+    <color name="badgeSoonBg">#3A2B10</color>
+    <color name="badgeSoonText">#FFD08A</color>
+    <color name="badgeClosedBg">#23262C</color>
+    <color name="badgeClosedText">#9BA0AB</color>
+    <color name="badgeCancelledBg">#451A16</color>
     <color name="badgeCancelledText">#FFB4AC</color>
 
-    <color name="tagBg">#1B2430</color>
-    <color name="tagText">#C2CCD9</color>
+    <color name="tagBg">#212328</color>
+    <color name="tagText">#C7CAD2</color>
 
-    <color name="skeleton">#1C2430</color>
+    <color name="skeleton">#24262B</color>
 </resources>

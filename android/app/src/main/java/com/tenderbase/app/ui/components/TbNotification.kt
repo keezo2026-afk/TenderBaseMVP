@@ -60,21 +60,22 @@ fun TbNotificationRow(
             .fillMaxWidth()
             .padding(horizontal = TbDimens.screenHMargin, vertical = 4.dp),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
+        color = if (isRead) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(
-            1.dp, MaterialTheme.colorScheme.outlineVariant
+            1.dp,
+            if (isRead) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
         ),
     ) {
         Row(
             verticalAlignment = Alignment.Top,
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(16.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(
-                        if (isRead) MaterialTheme.colorScheme.surfaceContainerHigh
+                        if (isRead) MaterialTheme.colorScheme.surfaceVariant
                         else MaterialTheme.colorScheme.primaryContainer
                     ),
                 contentAlignment = Alignment.Center,
@@ -92,8 +93,9 @@ fun TbNotificationRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         labelForKind(kind),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (isRead) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         modifier = Modifier.weight(1f, fill = false),
                     )
@@ -104,11 +106,6 @@ fun TbNotificationRow(
                                 .size(8.dp)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primary)
-                        )
-                        Text(
-                            " " + stringResource(R.string.unread_suffix),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
