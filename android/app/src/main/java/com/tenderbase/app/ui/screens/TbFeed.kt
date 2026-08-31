@@ -413,13 +413,16 @@ private fun FeedSummaryRow(
             val n = filters.activeFilterCount()
             Surface(
                 onClick = onOpenSheet,
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(TbDimens.pillCorner),
                 color = if (n > 0) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surfaceContainer,
+                else MaterialTheme.colorScheme.surface,
+                border = if (n > 0) null else androidx.compose.foundation.BorderStroke(
+                    1.dp, MaterialTheme.colorScheme.outlineVariant,
+                ),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Icon(
                         Icons.Filled.Tune,
@@ -434,19 +437,22 @@ private fun FeedSummaryRow(
                         else stringResource(R.string.filter_button),
                         style = MaterialTheme.typography.labelLarge,
                         color = if (n > 0) MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        else MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
             Spacer(Modifier.width(TbDimens.spaceSm))
             Surface(
                 onClick = onOpenSort,
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(TbDimens.pillCorner),
+                color = MaterialTheme.colorScheme.surface,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, MaterialTheme.colorScheme.outlineVariant,
+                ),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Icon(
                         Icons.Filled.Sort,

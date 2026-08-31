@@ -20,65 +20,98 @@ import androidx.compose.ui.unit.sp
 import com.tenderbase.app.DeadlineTier
 
 // ----------------------------------------------------------------------------
-// TenderBase brand palette. Blue carries actions/navigation/active states;
-// semantic colours carry deadline urgency. Dark mode is its own deep-navy
-// neutral palette — not an inversion.
+// TenderBase premium design system (2.0). Lavender/purple accent (#B47CFF),
+// white surfaces, near-white background #F7F7F8, deep charcoal typography,
+// generous radii and spacing. Purple is reserved for active/selected/CTA/
+// saved/important states — never used as a wash.
 // ----------------------------------------------------------------------------
 
+// Core brand tokens
+val Purple = Color(0xFFB47CFF)
+val PurpleDark = Color(0xFF8A55E0)
+val PurpleContainer = Color(0xFFF1E6FF)
+val OnPurpleContainer = Color(0xFF3D1B75)
+
+val Bg = Color(0xFFF7F7F8)
+val Surface = Color(0xFFFFFFFF)
+val SurfaceAlt = Color(0xFFF2F2F5)
+val TextPrimary = Color(0xFF111111)
+val TextSecondary = Color(0xFF686B73)
+val TextTertiary = Color(0xFF9A9DA5)
+val Border = Color(0xFFE7E7EB)
+
+// Semantic
+val Success = Color(0xFF2E9B5F)
+val SuccessBg = Color(0xFFE5F4EB)
+val Warning = Color(0xFFC5870B)
+val WarningBg = Color(0xFFFFF3D6)
+val Urgent = Color(0xFFD14343)
+val UrgentBg = Color(0xFFFCE5E5)
+
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF1A56C4),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFDCE8FF),
-    onPrimaryContainer = Color(0xFF082B5E),
-    secondary = Color(0xFF12304F),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD6E2F2),
-    onSecondaryContainer = Color(0xFF0C2340),
-    tertiary = Color(0xFF1B5E20),
-    onTertiary = Color(0xFFFFFFFF),
-    background = Color(0xFFE9EEF5),
-    onBackground = Color(0xFF0F1520),
-    surface = Color(0xFFF9FBFE),
-    onSurface = Color(0xFF0F1520),
-    surfaceVariant = Color(0xFFE2E8F1),
-    onSurfaceVariant = Color(0xFF37414F),
-    surfaceContainer = Color(0xFFF2F5FA),
-    surfaceContainerHigh = Color(0xFFEAEFF6),
-    outline = Color(0xFF5D6A7A),
-    outlineVariant = Color(0xFFD5DDE8),
-    error = Color(0xFFB3261E),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFF9DEDC),
-    onErrorContainer = Color(0xFF410E0B),
-    scrim = Color(0xFF05070A),
+    primary = Purple,
+    onPrimary = Color.White,
+    primaryContainer = PurpleContainer,
+    onPrimaryContainer = OnPurpleContainer,
+    secondary = Color(0xFF6B6F78),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFEDEEF2),
+    onSecondaryContainer = Color(0xFF1C1E24),
+    tertiary = Success,
+    onTertiary = Color.White,
+    tertiaryContainer = SuccessBg,
+    onTertiaryContainer = Color(0xFF0F4B2C),
+    background = Bg,
+    onBackground = TextPrimary,
+    surface = Surface,
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceAlt,
+    onSurfaceVariant = TextSecondary,
+    surfaceContainer = SurfaceAlt,
+    surfaceContainerHigh = Color(0xFFECECEF),
+    surfaceContainerHighest = Color(0xFFE5E5E9),
+    inverseSurface = TextPrimary,
+    inverseOnSurface = Color.White,
+    outline = Border,
+    outlineVariant = Color(0xFFEFEEF2),
+    error = Urgent,
+    onError = Color.White,
+    errorContainer = UrgentBg,
+    onErrorContainer = Color(0xFF6A1717),
+    scrim = Color(0x99000000),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF9CC3FF),
-    onPrimary = Color(0xFF06234F),
-    primaryContainer = Color(0xFF133764),
-    onPrimaryContainer = Color(0xFFCCE0FF),
-    secondary = Color(0xFFB7C7DC),
-    onSecondary = Color(0xFF0B1A2C),
-    secondaryContainer = Color(0xFF1E2D40),
-    onSecondaryContainer = Color(0xFFD6E2F2),
-    tertiary = Color(0xFF8BE3B4),
-    onTertiary = Color(0xFF06281A),
-    background = Color(0xFF0D1117),
-    onBackground = Color(0xFFE9EEF5),
-    surface = Color(0xFF151B24),
-    onSurface = Color(0xFFE9EEF5),
-    surfaceVariant = Color(0xFF1E2733),
-    onSurfaceVariant = Color(0xFFAAB6C5),
-    surfaceContainer = Color(0xFF1A222D),
-    surfaceContainerHigh = Color(0xFF222C39),
-    outline = Color(0xFF8494A8),
-    outlineVariant = Color(0xFF2C3948),
-    error = Color(0xFFFFB4AC),
-    onError = Color(0xFF410E0B),
-    errorContainer = Color(0xFF5C1F1A),
-    onErrorContainer = Color(0xFFF9DEDC),
-    scrim = Color(0xFF000000),
+    primary = Color(0xFFC9A6FF),
+    onPrimary = Color(0xFF2A0C5A),
+    primaryContainer = Color(0xFF4A2F7A),
+    onPrimaryContainer = Color(0xFFEFE3FF),
+    secondary = Color(0xFFB4B8C1),
+    onSecondary = Color(0xFF181A1F),
+    secondaryContainer = Color(0xFF272A31),
+    onSecondaryContainer = Color(0xFFE6E7EB),
+    tertiary = Color(0xFF7ED3A2),
+    onTertiary = Color(0xFF06331C),
+    tertiaryContainer = Color(0xFF133E28),
+    onTertiaryContainer = Color(0xFFDFF5E7),
+    background = Color(0xFF0C0D10),
+    onBackground = Color(0xFFF0F0F3),
+    surface = Color(0xFF16171B),
+    onSurface = Color(0xFFF0F0F3),
+    surfaceVariant = Color(0xFF212328),
+    onSurfaceVariant = Color(0xFFB7BAC2),
+    surfaceContainer = Color(0xFF1C1E22),
+    surfaceContainerHigh = Color(0xFF24262B),
+    surfaceContainerHighest = Color(0xFF2E3037),
+    inverseSurface = Color(0xFFF0F0F3),
+    inverseOnSurface = Color(0xFF16171B),
+    outline = Color(0xFF3C3F47),
+    outlineVariant = Color(0xFF2A2C32),
+    error = Color(0xFFFF9090),
+    onError = Color(0xFF4F0B0B),
+    errorContainer = Color(0xFF5E1919),
+    onErrorContainer = Color(0xFFFFDAD6),
+    scrim = Color(0xCC000000),
 )
 
 /**
@@ -112,29 +145,29 @@ data class TbUrgency(
 }
 
 private val LightUrgency = TbUrgency(
-    safe = UrgencyStyle(Color(0xFFDFF1E3), Color(0xFF14562F), Color(0xFF1F7A45)),
-    upcoming = UrgencyStyle(Color(0xFFFCEBC8), Color(0xFF6F4400), Color(0xFFB45309)),
-    closingSoon = UrgencyStyle(Color(0xFFFFE1CE), Color(0xFF8A3B00), Color(0xFFC2410C)),
-    urgent = UrgencyStyle(Color(0xFFFBDCD8), Color(0xFF8F1D14), Color(0xFFD93B3B)),
-    closed = UrgencyStyle(Color(0xFFE1E7EF), Color(0xFF475364), Color(0xFF8A97A6)),
-    none = UrgencyStyle(Color(0xFFE9EEF5), Color(0xFF516072), Color(0xFF8A97A6)),
+    safe = UrgencyStyle(SuccessBg, Color(0xFF13643B), Success),
+    upcoming = UrgencyStyle(WarningBg, Color(0xFF7A4F00), Warning),
+    closingSoon = UrgencyStyle(Color(0xFFFFE7CC), Color(0xFF8A3B00), Color(0xFFC2410C)),
+    urgent = UrgencyStyle(UrgentBg, Color(0xFF8A1C1C), Urgent),
+    closed = UrgencyStyle(Color(0xFFEFEFF2), Color(0xFF63666E), Color(0xFF9A9DA5)),
+    none = UrgencyStyle(SurfaceAlt, TextSecondary, TextTertiary),
 )
 
 private val DarkUrgency = TbUrgency(
-    safe = UrgencyStyle(Color(0xFF123123), Color(0xFF92E5B4), Color(0xFF3EBA74)),
-    upcoming = UrgencyStyle(Color(0xFF392B10), Color(0xFFFFD08A), Color(0xFFE0A147)),
+    safe = UrgencyStyle(Color(0xFF123123), Color(0xFF8BE0B4), Color(0xFF3EBA74)),
+    upcoming = UrgencyStyle(Color(0xFF3A2B10), Color(0xFFFFD08A), Color(0xFFE0A147)),
     closingSoon = UrgencyStyle(Color(0xFF3E2614), Color(0xFFFFB68C), Color(0xFFFF9A5C)),
     urgent = UrgencyStyle(Color(0xFF451A16), Color(0xFFFFB4AC), Color(0xFFFF6B5E)),
-    closed = UrgencyStyle(Color(0xFF232C37), Color(0xFF9AA6B4), Color(0xFF5A6776)),
-    none = UrgencyStyle(Color(0xFF1A222D), Color(0xFF8B99AA), Color(0xFF5A6776)),
+    closed = UrgencyStyle(Color(0xFF23262C), Color(0xFF9BA0AB), Color(0xFF5C6170)),
+    none = UrgencyStyle(Color(0xFF1C1E22), Color(0xFF8B909C), Color(0xFF555965)),
 )
 
 val LocalTbUrgency: ProvidableCompositionLocal<TbUrgency> =
     staticCompositionLocalOf { LightUrgency }
 
 // ----------------------------------------------------------------------------
-// Spacing / corner radius / icon sizes — the 8dp system (4dp half-steps for
-// dense meta only).
+// Spacing / corner radius / icon sizes — the 8dp system with generous
+// whitespace aligned to the premium 2.0 visual language.
 // ----------------------------------------------------------------------------
 
 object TbDimens {
@@ -146,114 +179,151 @@ object TbDimens {
     val spaceXl = 20.dp
     val spaceXxl = 24.dp
     val spaceXxxl = 32.dp
+    val spaceHuge = 48.dp
 
-    val screenHMargin = 16.dp
+    val screenHMargin = 20.dp
 
     val iconSm = 18.dp
     val iconMd = 22.dp
     val iconLg = 26.dp
+    val iconXl = 32.dp
 
     val touchMin = 48.dp
-    val cardCorner = 18.dp
-    val cardPaddingH = 16.dp
-    val cardPaddingV = 14.dp
+
+    // Premium 2026 rounded corners
+    val cardCorner = 22.dp
+    val buttonCorner = 16.dp
+    val searchCorner = 20.dp
+    val pillCorner = 24.dp
+    val sheetCorner = 28.dp
+
+    val cardPaddingH = 18.dp
+    val cardPaddingV = 16.dp
 }
 
 private val TbShapes = Shapes(
-    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
-    small = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-    medium = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
-    large = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(TbDimens.buttonCorner),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(TbDimens.cardCorner),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(TbDimens.sheetCorner),
 )
 
 /**
- * Type scale (1.2 design system). Sized for information density on small
- * phones; all styles respect dynamic font scaling.
+ * Premium 2.0 type scale — large, bold, high-contrast hierarchy in the style
+ * of modern consumer/professional apps (Notion/Liners/Linear). All styles
+ * respect dynamic font scaling.
  */
 private val TbTypography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 36.sp,
+        lineHeight = 42.sp,
+        letterSpacing = (-0.5).sp,
+    ),
+    displayMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.3).sp,
+    ),
     displaySmall = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
         fontSize = 26.sp,
-        lineHeight = 33.sp,
-        letterSpacing = (-0.3).sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.2).sp,
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.2).sp,
     ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
-        fontSize = 23.sp,
-        lineHeight = 29.sp,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
         letterSpacing = (-0.2).sp,
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 19.sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.1).sp,
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
-        fontSize = 17.sp,
-        lineHeight = 23.sp,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
         letterSpacing = 0.sp,
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.sp,
     ),
     titleSmall = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        lineHeight = 19.sp,
-        letterSpacing = 0.1.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.sp,
     ),
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 22.sp,
-        letterSpacing = 0.1.sp,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.sp,
     ),
     bodyMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.5.sp,
-        lineHeight = 18.sp,
-        letterSpacing = 0.1.sp,
+        fontSize = 14.sp,
+        lineHeight = 21.sp,
+        letterSpacing = 0.sp,
     ),
     bodySmall = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 12.5.sp,
-        lineHeight = 17.sp,
-        letterSpacing = 0.1.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.sp,
     ),
     labelLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        lineHeight = 19.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
     ),
     labelMedium = TextStyle(
         fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 11.5.sp,
-        lineHeight = 15.sp,
-        letterSpacing = 0.4.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.2.sp,
     ),
     labelSmall = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
-        fontSize = 11.sp,
+        fontSize = 10.5.sp,
         lineHeight = 14.sp,
         letterSpacing = 0.8.sp,
     ),
 )
 
 /**
- * The one app theme. `@Preview`-free by design — screens are verified in
- * light + dark on real API levels via instrumentation-free layout review.
+ * The one app theme.
  */
 @Composable
 fun TenderBaseTheme(

@@ -69,7 +69,7 @@ fun TenderCard(
             .fillMaxWidth()
             .padding(
                 horizontal = TbDimens.screenHMargin,
-                vertical = if (compact) 3.dp else 5.dp,
+                vertical = if (compact) 4.dp else 6.dp,
             )
             .clip(MaterialTheme.shapes.large)
             .combinedClickable(
@@ -82,12 +82,13 @@ fun TenderCard(
         color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        tonalElevation = 1.dp,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(
             Modifier.padding(
                 horizontal = TbDimens.cardPaddingH,
-                vertical = if (compact) 10.dp else TbDimens.cardPaddingV,
+                vertical = if (compact) 12.dp else TbDimens.cardPaddingV,
             )
         ) {
             // [CATEGORY]        source  ☆
@@ -95,8 +96,8 @@ fun TenderCard(
                 if (category != null) {
                     TbPill(
                         text = TenderTaxonomy.displayName(category),
-                        container = MaterialTheme.colorScheme.secondaryContainer,
-                        onContainer = MaterialTheme.colorScheme.onSecondaryContainer,
+                        container = MaterialTheme.colorScheme.surfaceVariant,
+                        onContainer = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 Spacer(Modifier.width(TbDimens.spaceSm))
@@ -114,14 +115,14 @@ fun TenderCard(
                 IconButton(
                     onClick = onSaveToggle,
                     modifier = Modifier
-                        .size(TbDimens.touchMin - 8.dp)
+                        .size(TbDimens.touchMin)
                         .semantics { contentDescription = saveDesc },
                 ) {
                     Icon(
                         imageVector = if (isSaved) Icons.Filled.Star else Icons.Outlined.Star,
                         contentDescription = null,
                         tint = if (isSaved) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline,
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -131,19 +132,20 @@ fun TenderCard(
                 tender.title,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = TbDimens.spaceSm),
+                modifier = Modifier.padding(top = TbDimens.spaceMd),
             )
 
             // Organisation second, reference smaller below it.
             Text(
                 tender.organisation ?: stringResource(R.string.unknown_org),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = 4.dp),
             )
             val refLine = listOfNotNull(
                 tender.reference?.let { stringResource(R.string.ref_prefix, it) },
@@ -230,7 +232,7 @@ fun SavedTenderCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surfaceContainer),
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -251,7 +253,7 @@ fun SavedTenderCard(
                             .width(56.dp)
                             .clip(MaterialTheme.shapes.extraLarge),
                         color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                         strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
                         gapSize = 0.dp,
                     )

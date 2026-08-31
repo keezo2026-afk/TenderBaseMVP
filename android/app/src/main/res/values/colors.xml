@@ -5,37 +5,37 @@
   system bars and any pre-Compose chrome so the app never flashes white/black.
 -->
 <resources>
-    <color name="primary">#1F6FEB</color>
-    <color name="primaryDark">#134FB0</color>
+    <color name="primary">#B47CFF</color>
+    <color name="primaryDark">#8A55E0</color>
     <color name="onPrimary">#FFFFFF</color>
-    <color name="onPrimaryMuted">#D6E4FF</color>
-    <color name="background">#EDF1F7</color>
+    <color name="onPrimaryMuted">#EFE3FF</color>
+    <color name="background">#F7F7F8</color>
     <color name="surface">#FFFFFF</color>
-    <color name="text">#0F1520</color>
-    <color name="textMuted">#37414F</color>
-    <color name="urgent">#D93B3B</color>
-    <!-- Amber tier for "closing soon" (7–14 days). -->
-    <color name="warning">#B45309</color>
-    <color name="cardStroke">#E4E8EF</color>
-    <color name="ripple">#1A1F6FEB</color>
-    <color name="iconBackground">#1F6FEB</color>
-    <color name="windowBackground">#EDF1F7</color>
+    <color name="text">#111111</color>
+    <color name="textMuted">#686B73</color>
+    <color name="urgent">#D14343</color>
+    <color name="warning">#C5870B</color>
+    <color name="success">#2E9B5F</color>
+    <color name="cardStroke">#E7E7EB</color>
+    <color name="ripple">#14B47CFF</color>
+    <color name="iconBackground">#B47CFF</color>
+    <color name="windowBackground">#F7F7F8</color>
 
     <!-- Status badge palette: tinted background + dark foreground (AA contrast,
          never colour-only — badges always carry a text label). -->
-    <color name="badgeOpenBg">#E3F3E9</color>
-    <color name="badgeOpenText">#175E38</color>
-    <color name="badgeSoonBg">#FCF0DA</color>
+    <color name="badgeOpenBg">#E5F4EB</color>
+    <color name="badgeOpenText">#13643B</color>
+    <color name="badgeSoonBg">#FFF3D6</color>
     <color name="badgeSoonText">#7A4F00</color>
-    <color name="badgeClosedBg">#E9ECF1</color>
-    <color name="badgeClosedText">#4A5462</color>
-    <color name="badgeCancelledBg">#F3E8E8</color>
-    <color name="badgeCancelledText">#8C3A3A</color>
+    <color name="badgeClosedBg">#EFEFF2</color>
+    <color name="badgeClosedText">#63666E</color>
+    <color name="badgeCancelledBg">#FCE5E5</color>
+    <color name="badgeCancelledText">#8A1C1C</color>
 
     <!-- Compact meta tags (province / category). -->
-    <color name="tagBg">#EDF1F7</color>
-    <color name="tagText">#3D4854</color>
+    <color name="tagBg">#F2F2F5</color>
+    <color name="tagText">#4A4D55</color>
 
     <!-- Skeleton placeholders. -->
-    <color name="skeleton">#E0E6EF</color>
+    <color name="skeleton">#ECECEF</color>
 </resources>

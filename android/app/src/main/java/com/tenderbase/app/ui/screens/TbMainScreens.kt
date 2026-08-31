@@ -24,11 +24,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
@@ -42,9 +42,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,6 +61,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tenderbase.app.DateUtils
@@ -72,24 +70,25 @@ import com.tenderbase.app.DeadlineTier
 import com.tenderbase.app.R
 import com.tenderbase.app.Tender
 import com.tenderbase.app.TenderTaxonomy
+import com.tenderbase.app.ui.TbAvatar
 import com.tenderbase.app.ui.components.TbChipFlow
 import com.tenderbase.app.ui.components.TbEmptyState
 import com.tenderbase.app.ui.components.TbFilterChip
 import com.tenderbase.app.ui.components.TbSearchField
 import com.tenderbase.app.ui.components.TbSectionHeader
-import com.tenderbase.app.ui.components.TbSettingsIconAction
 import com.tenderbase.app.ui.components.TbTopBar
 import com.tenderbase.app.ui.components.SavedTenderCard
-import com.tenderbase.app.ui.components.TbBrandMark
 import com.tenderbase.app.ui.components.TbNotificationRow
 import com.tenderbase.app.ui.TbNav
 import com.tenderbase.app.ui.TbTab
 import com.tenderbase.app.ui.theme.TbDimens
 import com.tenderbase.app.ui.vm.DiscoveryViewModel
 import com.tenderbase.app.ui.vm.NotificationsViewModel
+import com.tenderbase.app.ui.vm.QuickChip
 import com.tenderbase.app.ui.vm.SavedRow
 import com.tenderbase.app.ui.vm.SavedViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.util.Calendar
 
 // ------------------------------------------------------------------- HOME
 
@@ -99,59 +98,142 @@ fun HomeScreen(
     nav: TbNav,
     snack: (String) -> Unit,
     openShare: (Tender) -> Unit,
+    onMenuClick: () -> Unit,
+    profileName: String,
 ) {
-    Column(Modifier.fillMaxSize()) {
-        TbTopBar(
-            title = stringResource(R.string.app_name),
-            actions = {
-                val unread by vm.unreadCount.collectAsStateWithLifecycle()
-                Box {
-                    IconButton(onClick = { nav.switchTab(TbTab.ALERTS) }) {
-                        Icon(
-                            Icons.Filled.Notifications,
-                            contentDescription = stringResource(R.string.notifications_title),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (unread > 0) {
-                        Box(
-                            Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(top = 10.dp, end = 10.dp)
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.error)
-                        )
-                    }
-                }
-                TbSettingsIconAction(onClick = { nav.openSettings() })
-            },
-        )
-        Column(Modifier.padding(horizontal = TbDimens.screenHMargin)) {
-            Text(
-                stringResource(R.string.find_opportunities),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                stringResource(R.string.home_tagline),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(TbDimens.spaceMd))
-            Surface(
-                onClick = { nav.switchTab(TbTab.SEARCH) },
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-            ) {
-                TbSearchField(
-                    query = vm.filters.value.query,
-                    onQueryChange = {},
-                    active = false,
+    var quickFilter by rememberSaveable { mutableStateOf(HomeQuickFilter.ALL) }
+
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // Status bar-aware top row: hamburger + avatar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = TbDimens.spaceSm,
+                    end = TbDimens.spaceLg,
+                    top = TbDimens.spaceSm,
+                )
+                .height(TbDimens.touchMin)
+                .statusBarsPaddingCompat(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onMenuClick) {
+                Icon(
+                    androidx.compose.material.icons.filled.Menu,
+                    contentDescription = stringResource(R.string.cd_open_menu),
+                    tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
-            Spacer(Modifier.height(TbDimens.spaceSm))
+            Spacer(Modifier.weight(1f))
+            Box(contentAlignment = Alignment.Center) {
+                val unread by vm.unreadCount.collectAsStateWithLifecycle()
+                IconButton(onClick = { nav.switchTab(TbTab.ALERTS) }) {
+                    Icon(
+                        Icons.Filled.Notifications,
+                        contentDescription = stringResource(R.string.notifications_title),
+                        tint = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+                if (unread > 0) {
+                    Box(
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 8.dp, end = 8.dp)
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                }
+            }
         }
+
+        // Greeting + avatar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = TbDimens.screenHMargin)
+                .padding(bottom = TbDimens.spaceLg),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    greetingText(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    stringResource(R.string.home_subtitle),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .clickable { nav.switchTab(TbTab.PROFILE) }
+                    .size(44.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                TbAvatar(initials = initialsOf(profileName), size = 44.dp)
+            }
+        }
+
+        // Large search field
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = TbDimens.screenHMargin)
+                .clip(RoundedCornerShape(TbDimens.searchCorner))
+                .clickable { nav.openSearch() },
+        ) {
+            TbSearchField(
+                query = vm.filters.value.query,
+                onQueryChange = {},
+                active = false,
+                placeholder = stringResource(R.string.search_tap_hint),
+            )
+        }
+
+        Spacer(Modifier.height(TbDimens.spaceLg))
+
+        // Filter pills (All Tenders / For You / Closing Soon)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = TbDimens.screenHMargin),
+            horizontalArrangement = Arrangement.spacedBy(TbDimens.spaceSm),
+        ) {
+            HomePill(
+                label = stringResource(R.string.pill_all),
+                selected = quickFilter == HomeQuickFilter.ALL,
+                onClick = {
+                    quickFilter = HomeQuickFilter.ALL
+                    vm.clearAllFacetFilters()
+                    vm.setSort(com.tenderbase.app.SortOption.NEWEST)
+                },
+            )
+            HomePill(
+                label = stringResource(R.string.pill_for_you),
+                selected = quickFilter == HomeQuickFilter.FOR_YOU,
+                onClick = {
+                    quickFilter = HomeQuickFilter.FOR_YOU
+                    // For You = My Categories + My Provinces
+                    vm.toggleQuick(QuickChip.MY_CATEGORIES)
+                    vm.toggleQuick(QuickChip.MY_PROVINCES)
+                },
+            )
+            HomePill(
+                label = stringResource(R.string.pill_closing_soon),
+                selected = quickFilter == HomeQuickFilter.CLOSING_SOON,
+                onClick = {
+                    quickFilter = HomeQuickFilter.CLOSING_SOON
+                    vm.toggleQuick(QuickChip.CLOSING_SOON)
+                    vm.setSort(com.tenderbase.app.SortOption.CLOSING)
+                },
+            )
+        }
+
+        Spacer(Modifier.height(TbDimens.spaceMd))
+
         DiscoveryFeed(
             vm = vm,
             openDetail = nav.openDetail,
@@ -164,6 +246,59 @@ fun HomeScreen(
     }
 }
 
+private enum class HomeQuickFilter { ALL, FOR_YOU, CLOSING_SOON }
+
+@Composable
+private fun HomePill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(TbDimens.pillCorner),
+        color = if (selected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surface,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onSurface,
+        border = if (selected) null else androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant,
+        ),
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun greetingText(): String {
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    return when (hour) {
+        in 5..11 -> stringResource(R.string.greet_morning)
+        in 12..17 -> stringResource(R.string.greet_afternoon)
+        else -> stringResource(R.string.greet_evening)
+    }
+}
+
+private fun initialsOf(name: String): String {
+    val parts = name.trim().split("\\s+".toRegex()).filter { it.isNotEmpty() }
+    return when {
+        parts.isEmpty() -> "TB"
+        parts.size == 1 -> parts[0].take(1).uppercase()
+        else -> (parts[0].take(1) + parts.last().take(1)).uppercase()
+    }
+}
+
+// Small helper to add statusBarsPadding via layout modifier
+private fun Modifier.statusBarsPaddingCompat(): Modifier =
+    this.then(androidx.compose.foundation.layout.statusBarsPadding())
 
 // ----------------------------------------------------------------- SEARCH
 
@@ -187,12 +322,16 @@ fun SearchScreen(
         keyboard?.show()
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = TbDimens.spaceSm, vertical = TbDimens.spaceSm),
+                .padding(
+                    horizontal = TbDimens.spaceSm,
+                    vertical = TbDimens.spaceSm,
+                )
+                .statusBarsPaddingCompat(),
         ) {
             IconButton(onClick = {
                 keyboard?.hide()
@@ -200,12 +339,16 @@ fun SearchScreen(
                 nav.switchTab(TbTab.HOME)
             }) {
                 Icon(
-                    if (query.isEmpty()) Icons.AutoMirrored.Filled.ArrowBack
-                    else Icons.Filled.Search,
+                    Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.cd_back),
+                    tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
-            Box(Modifier.weight(1f)) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .padding(end = TbDimens.spaceSm),
+            ) {
                 TbSearchField(
                     query = query,
                     onQueryChange = { vm.onType(it) },
@@ -278,7 +421,7 @@ private fun SearchSuggestions(
                         .fillMaxWidth()
                         .clip(MaterialTheme.shapes.medium)
                         .clickable { onPick(term) }
-                        .padding(horizontal = TbDimens.screenHMargin, vertical = 10.dp),
+                        .padding(horizontal = TbDimens.screenHMargin, vertical = 12.dp),
                 ) {
                     Icon(
                         Icons.Filled.History,
@@ -317,7 +460,7 @@ private fun SearchSuggestions(
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.medium)
                     .clickable { onPick(term) }
-                    .padding(horizontal = TbDimens.screenHMargin, vertical = 10.dp),
+                    .padding(horizontal = TbDimens.screenHMargin, vertical = 12.dp),
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
@@ -361,19 +504,38 @@ fun SavedScreen(
     vm: SavedViewModel,
     nav: TbNav,
     openShare: (Tender) -> Unit,
+    onMenuClick: () -> Unit,
 ) {
     val rows by vm.rows.collectAsStateWithLifecycle()
     var tabIndex by rememberSaveable { mutableStateOf(0) }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TbTopBar(
             title = stringResource(R.string.saved_title),
             subtitle = stringResource(R.string.no_opportunities_count, rows.size),
+            onMenu = onMenuClick,
         )
-        SingleChoiceSegmentedButtonRow(
+
+        // Header explainer
+        Column(
+            Modifier.padding(
+                horizontal = TbDimens.screenHMargin,
+                vertical = TbDimens.spaceXs,
+            ),
+        ) {
+            Text(
+                stringResource(R.string.find_opportunities),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+
+        // Pill filters instead of segmented buttons for premium feel
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = TbDimens.screenHMargin, vertical = TbDimens.spaceSm),
+                .padding(horizontal = TbDimens.screenHMargin, vertical = TbDimens.spaceMd),
+            horizontalArrangement = Arrangement.spacedBy(TbDimens.spaceSm),
         ) {
             val labels = listOf(
                 stringResource(R.string.saved_tab_all),
@@ -381,13 +543,11 @@ fun SavedScreen(
                 stringResource(R.string.saved_tab_recent),
             )
             labels.forEachIndexed { index, label ->
-                SegmentedButton(
+                HomePill(
+                    label = label,
                     selected = tabIndex == index,
                     onClick = { tabIndex = index },
-                    shape = SegmentedButtonDefaults.itemShape(index, labels.size),
-                ) {
-                    Text(label, style = MaterialTheme.typography.labelMedium)
-                }
+                )
             }
         }
 
@@ -409,7 +569,7 @@ fun SavedScreen(
                 title = stringResource(R.string.empty_saved_title),
                 body = stringResource(R.string.empty_saved_body),
                 primaryLabel = stringResource(R.string.find_tenders),
-                onPrimaryClick = { nav.switchTab(TbTab.SEARCH) },
+                onPrimaryClick = { nav.switchTab(TbTab.HOME) },
             )
         } else if (shown.isEmpty()) {
             Text(
@@ -443,12 +603,17 @@ fun SavedScreen(
 // ----------------------------------------------------------- NOTIFICATIONS
 
 @Composable
-fun NotificationsScreen(vm: NotificationsViewModel, nav: TbNav) {
+fun NotificationsScreen(
+    vm: NotificationsViewModel,
+    nav: TbNav,
+    onMenuClick: () -> Unit,
+) {
     val items by vm.items.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TbTopBar(
             title = stringResource(R.string.notifications_title),
+            onMenu = onMenuClick,
             actions = {
                 if (items.any { !it.isRead }) {
                     TextButton(onClick = { vm.markAllRead() }) {
@@ -479,9 +644,10 @@ fun NotificationsScreen(vm: NotificationsViewModel, nav: TbNav) {
                                 com.tenderbase.app.NotificationBucket.YESTERDAY ->
                                     stringResource(R.string.group_yesterday)
                                 else -> stringResource(R.string.group_earlier)
-                            }.uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(
                                 start = TbDimens.screenHMargin,
                                 end = TbDimens.screenHMargin,
@@ -509,14 +675,31 @@ fun NotificationsScreen(vm: NotificationsViewModel, nav: TbNav) {
     }
 }
 
-// --------------------------------------------------------------------- MORE
+// --------------------------------------------------------------------- PROFILE
 
+/**
+ * Profile hub (4th bottom-nav tab). Grouped rounded cards, avatar header,
+ * settings categories, and API status.
+ */
 @Composable
-fun MoreScreen(nav: TbNav) {
+fun ProfileScreen(
+    nav: TbNav,
+    profileName: String,
+    onMenuClick: () -> Unit,
+) {
     var showAbout by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize()) {
-        TbTopBar(title = stringResource(R.string.more_title))
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val version = remember {
+        runCatching {
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.2"
+        }.getOrDefault("1.2")
+    }
+
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        TbTopBar(title = stringResource(R.string.profile_title), onMenu = onMenuClick)
+
         LazyColumn(Modifier.fillMaxSize()) {
+            // Profile header: large avatar + name + tagline
             item {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -524,58 +707,65 @@ fun MoreScreen(nav: TbNav) {
                         .fillMaxWidth()
                         .padding(horizontal = TbDimens.screenHMargin, vertical = TbDimens.spaceLg),
                 ) {
-                    TbBrandMark(size = 46.dp)
-                    Spacer(Modifier.width(TbDimens.spaceMd))
-                    Column {
+                    TbAvatar(initials = initialsOf(profileName), size = 64.dp)
+                    Spacer(Modifier.width(TbDimens.spaceLg))
+                    Column(Modifier.weight(1f)) {
                         Text(
-                            stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge,
+                            profileName,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground,
                         )
                         Text(
-                            stringResource(R.string.more_tagline),
-                            style = MaterialTheme.typography.bodySmall,
+                            stringResource(R.string.profile_tagline),
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             }
-            item { TbSectionHeader(label = stringResource(R.string.deadlines_title)) }
+
+            item { TbSectionHeader(label = stringResource(R.string.find_opportunities)) }
             item {
                 TbSettingsGroup {
                     TbSettingsRow(
-                        icon = Icons.Filled.DateRange,
-                        title = stringResource(R.string.more_deadlines),
-                        subtitle = stringResource(R.string.deadlines_subtitle_short),
-                        onClick = nav.openDeadlines,
+                        icon = Icons.Filled.Category,
+                        title = stringResource(R.string.more_categories),
+                        subtitle = stringResource(R.string.pref_categories_desc),
+                        onClick = { nav.openPreferences("categories") },
+                    )
+                    TbSettingsRow(
+                        icon = Icons.Filled.Map,
+                        title = stringResource(R.string.more_provinces),
+                        subtitle = stringResource(R.string.pref_provinces_desc),
+                        onClick = { nav.openPreferences("provinces") },
+                    )
+                }
+            }
+
+            item { TbSectionHeader(label = stringResource(R.string.downloads_title)) }
+            item {
+                TbSettingsGroup {
+                    TbSettingsRow(
+                        icon = Icons.Filled.Notifications,
+                        title = stringResource(R.string.notifications_title),
+                        subtitle = stringResource(R.string.notif_row_title),
+                        onClick = { nav.openSettings() },
                     )
                     TbSettingsRow(
                         icon = Icons.Filled.Download,
                         title = stringResource(R.string.more_downloads),
+                        subtitle = stringResource(R.string.downloads_count, 0),
                         onClick = nav.openDownloads,
                     )
                     TbSettingsRow(
-                        icon = Icons.Filled.Notifications,
+                        icon = Icons.Filled.Tune,
                         title = stringResource(R.string.more_saved_searches),
                         subtitle = stringResource(R.string.saved_searches_subtitle),
                         onClick = nav.openSavedSearches,
                     )
                 }
             }
-            item { TbSectionHeader(label = stringResource(R.string.settings_alerts_prefs)) }
-            item {
-                TbSettingsGroup {
-                    TbSettingsRow(
-                        icon = Icons.Filled.Category,
-                        title = stringResource(R.string.more_categories),
-                        onClick = { nav.openPreferences("categories") },
-                    )
-                    TbSettingsRow(
-                        icon = Icons.Filled.Map,
-                        title = stringResource(R.string.more_provinces),
-                        onClick = { nav.openPreferences("provinces") },
-                    )
-                }
-            }
+
             item { TbSectionHeader(label = stringResource(R.string.settings_title)) }
             item {
                 TbSettingsGroup {
@@ -586,12 +776,19 @@ fun MoreScreen(nav: TbNav) {
                         onClick = nav.openSettings,
                     )
                     TbSettingsRow(
+                        icon = Icons.Filled.Description,
+                        title = stringResource(R.string.drawer_help),
+                        onClick = { showAbout = true },
+                    )
+                    TbSettingsRow(
                         icon = Icons.Filled.Info,
                         title = stringResource(R.string.more_about),
+                        subtitle = stringResource(R.string.version_format, version),
                         onClick = { showAbout = true },
                     )
                 }
             }
+
             item { Spacer(Modifier.height(TbDimens.spaceXxl)) }
         }
     }
@@ -604,12 +801,6 @@ fun MoreScreen(nav: TbNav) {
             title = { Text(stringResource(R.string.more_about)) },
             text = {
                 Column {
-                    val ctx = androidx.compose.ui.platform.LocalContext.current
-                    val version = remember {
-                        runCatching {
-                            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.2"
-                        }.getOrDefault("1.2")
-                    }
                     Text(
                         stringResource(R.string.version_format, version),
                         style = MaterialTheme.typography.labelLarge,
@@ -645,6 +836,16 @@ fun MoreScreen(nav: TbNav) {
     }
 }
 
+/** Keep a MoreScreen alias for backward-compat (older callers, if any). */
+@Composable
+fun MoreScreen(nav: TbNav) {
+    ProfileScreen(
+        nav = nav,
+        profileName = stringResource(R.string.app_name),
+        onMenuClick = {},
+    )
+}
+
 // ------------------------------------------------------- shared row widgets
 
 /** Grouped settings surface: rows packed in one rounded container. */
@@ -662,6 +863,7 @@ fun TbSettingsGroup(
         border = androidx.compose.foundation.BorderStroke(
             1.dp, MaterialTheme.colorScheme.outlineVariant
         ),
+        tonalElevation = 0.dp,
     ) {
         Column(content = content)
     }
@@ -682,27 +884,27 @@ fun TbSettingsRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .clickable(onClick = onClick)
-            .padding(horizontal = TbDimens.spaceLg, vertical = 13.dp),
+            .padding(horizontal = TbDimens.spaceLg, vertical = 14.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 icon,
                 contentDescription = null,
-                modifier = Modifier.size(TbDimens.iconSm),
-                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         Spacer(Modifier.width(TbDimens.spaceMd))
         Column(Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -719,10 +921,10 @@ fun TbSettingsRow(
         }
         if (trailing != null) trailing() else {
             Icon(
-                Icons.AutoMirrored.Filled.ArrowForward,
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.size(TbDimens.iconSm),
+                modifier = Modifier.size(TbDimens.iconMd),
             )
         }
     }

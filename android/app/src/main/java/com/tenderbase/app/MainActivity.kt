@@ -22,11 +22,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -45,9 +47,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tenderbase.app.ui.TbBottomBar
 import com.tenderbase.app.ui.TbNav
 import com.tenderbase.app.ui.TbTab
+import com.tenderbase.app.ui.TbDrawerContent
 import com.tenderbase.app.ui.screens.HomeScreen
-import com.tenderbase.app.ui.screens.MoreScreen
 import com.tenderbase.app.ui.screens.NotificationsScreen
+import com.tenderbase.app.ui.screens.ProfileScreen
 import com.tenderbase.app.ui.screens.SavedScreen
 import com.tenderbase.app.ui.screens.SearchScreen
 import com.tenderbase.app.ui.theme.TenderBaseTheme
@@ -57,8 +60,10 @@ import com.tenderbase.app.ui.vm.SavedViewModel
 import kotlinx.coroutines.launch
 
 /**
- * TenderBase home container: five primary destinations (Home, Search, Saved,
- * Alerts, More) on a bottom bar (spec §13). Discovery state lives in
+ * TenderBase home container: four primary destinations (Home, Saved,
+ * Notifications, Profile) on a modern bottom bar, plus a persistent
+ * hamburger drawer for secondary navigation (Search, Categories, Provinces,
+ * Downloads, Deadlines, Settings, About). Discovery state lives in
  * [DiscoveryViewModel]; the Home and Search tabs share one instance, so
  * switching tabs never re-fetches.
  */
@@ -78,7 +83,7 @@ class MainActivity : AppCompatActivity() {
         /** Intent extra: a named discovery preset ("closing_week"). */
         const val EXTRA_PRESET = "discovery_preset"
         const val PRESET_CLOSING_WEEK = "closing_week"
-        /** Intent extra: which bottom tab to open ("saved" | "alerts"). */
+        /** Intent extra: which bottom tab to open ("saved" | "alerts" | "profile"). */
         const val EXTRA_TAB = "initial_tab"
 
         fun openTabIntent(context: Context, tab: String): Intent =
@@ -126,6 +131,7 @@ class MainActivity : AppCompatActivity() {
         when (extras.getString(EXTRA_TAB)) {
             "saved" -> tabState.value = TbTab.SAVED
             "alerts" -> tabState.value = TbTab.ALERTS
+            "profile" -> tabState.value = TbTab.PROFILE
             "search" -> tabState.value = TbTab.SEARCH
         }
         if (!consuming) return
@@ -157,8 +163,7 @@ class MainActivity : AppCompatActivity() {
     /**
      * Ask for notification permission once (Android 13+). The "asked" flag is
      * owned by [TenderRepository] and is also set by onboarding's own prompt,
-     * so the user is never greeted with two system dialogs back to back
-     * (audit finding H2).
+     * so the user is never greeted with two system dialogs back to back.
      */
     private fun maybeRequestNotificationPermission() {
         if (Build.VERSION.SDK_INT < 33) return
@@ -190,6 +195,18 @@ private fun MainRoot(
     val savedVm: SavedViewModel = viewModel()
     val alertsVm: NotificationsViewModel = viewModel()
     val context = LocalContext.current
+    val drawerState = rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
+    val openDrawer: () -> Unit = { scope.launch { drawerState.open() } }
+    val closeDrawer: () -> Unit = { scope.launch { drawerState.close() } }
+
+    val prefs = remember(context) {
+        context.getSharedPreferences("tenderbase_prefs", 0)
+    }
+    val profileName = remember(prefs) {
+        prefs.getString("profile_name", null)
+            ?.takeIf { it.isNotBlank() }
+            ?: context.getString(R.string.app_name)
+    }
 
     // "What's new" — shown only after an update (fresh installs stay silent).
     var whatsNew by remember { mutableStateOf<Changelog.ReleaseNotes?>(null) }
@@ -197,7 +214,6 @@ private fun MainRoot(
         val version = runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull()
-        val prefs = context.getSharedPreferences("tenderbase_prefs", 0)
         val lastSeen = prefs.getString("last_seen_version", null)
         if (version != null && Changelog.shouldShow(version, lastSeen)) {
             whatsNew = Changelog.notesFor(version)
@@ -208,57 +224,93 @@ private fun MainRoot(
     val nav = TbNav(
         switchTab = { tabState.value = it },
         openDetail = openDetail,
-        openDeadlines = { context.startActivity(Intent(context, DeadlinesActivity::class.java)) },
-        openDownloads = { context.startActivity(Intent(context, DownloadsActivity::class.java)) },
+        openDeadlines = {
+            closeDrawer()
+            context.startActivity(Intent(context, DeadlinesActivity::class.java))
+        },
+        openDownloads = {
+            closeDrawer()
+            context.startActivity(Intent(context, DownloadsActivity::class.java))
+        },
         openSavedSearches = {
+            closeDrawer()
             context.startActivity(Intent(context, SavedSearchesActivity::class.java))
         },
         openPreferences = { type ->
+            closeDrawer()
             context.startActivity(
                 Intent(context, PreferencesActivity::class.java)
                     .putExtra(PreferencesActivity.EXTRA_TYPE, type)
             )
         },
-        openSettings = { context.startActivity(Intent(context, SettingsActivity::class.java)) },
+        openSettings = {
+            closeDrawer()
+            context.startActivity(Intent(context, SettingsActivity::class.java))
+        },
+        openSearch = { tabState.value = TbTab.SEARCH },
+        closeDrawer = closeDrawer,
     )
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },  // Scaffold insets the snackbar above the bottom bar
-        bottomBar = {
-            TbBottomBar(selected = tab, onSelect = { tabState.value = it }, unreadCount = unread)
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            TbDrawerContent(
+                nav = nav,
+                currentTab = tab,
+                profileName = profileName,
+            )
         },
-        contentWindowInsets = WindowInsets(0),
-    ) { innerPadding ->
-        Box(
-            Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-        ) {
-            AnimatedContent(
-                targetState = tab,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "tab",
-            ) { target ->
-                when (target) {
-                    TbTab.HOME -> HomeScreen(
-                        vm = discoveryVm,
-                        nav = nav,
-                        snack = snack,
-                        openShare = onShare,
-                    )
-                    TbTab.SEARCH -> SearchScreen(
-                        vm = discoveryVm,
-                        nav = nav,
-                        snack = snack,
-                        openShare = onShare,
-                    )
-                    TbTab.SAVED -> SavedScreen(
-                        vm = savedVm,
-                        nav = nav,
-                        openShare = onShare,
-                    )
-                    TbTab.ALERTS -> NotificationsScreen(vm = alertsVm, nav = nav)
-                    TbTab.MORE -> MoreScreen(nav = nav)
+        gesturesEnabled = tab !in setOf(TbTab.SEARCH),
+    ) {
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbar) },
+            bottomBar = {
+                TbBottomBar(selected = tab, onSelect = { tabState.value = it }, unreadCount = unread)
+            },
+            contentWindowInsets = WindowInsets(0),
+        ) { innerPadding ->
+            Box(
+                Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize()
+            ) {
+                AnimatedContent(
+                    targetState = tab,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label = "tab",
+                ) { target ->
+                    when (target) {
+                        TbTab.HOME -> HomeScreen(
+                            vm = discoveryVm,
+                            nav = nav,
+                            snack = snack,
+                            openShare = onShare,
+                            onMenuClick = openDrawer,
+                            profileName = profileName,
+                        )
+                        TbTab.SEARCH -> SearchScreen(
+                            vm = discoveryVm,
+                            nav = nav,
+                            snack = snack,
+                            openShare = onShare,
+                        )
+                        TbTab.SAVED -> SavedScreen(
+                            vm = savedVm,
+                            nav = nav,
+                            openShare = onShare,
+                            onMenuClick = openDrawer,
+                        )
+                        TbTab.ALERTS -> NotificationsScreen(
+                            vm = alertsVm,
+                            nav = nav,
+                            onMenuClick = openDrawer,
+                        )
+                        TbTab.PROFILE -> ProfileScreen(
+                            nav = nav,
+                            profileName = profileName,
+                            onMenuClick = openDrawer,
+                        )
+                    }
                 }
             }
         }
